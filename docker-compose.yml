@@ -1,0 +1,88 @@
+version: '3.8'
+
+# Cynosure — one-command deployment
+#
+# Quick start:
+#   docker compose up -d
+#
+# View logs:
+#   docker compose logs -f cynosure
+#
+# Stop:
+#   docker compose down
+#
+# GPU support (recommended — uncomment the deploy section under 'ollama'):
+#   Requires: nvidia-container-toolkit installed on the host
+
+services:
+
+  # ──────────────────────────────────────────────
+  # Ollama — serves the local LLM
+  # ──────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cynosure-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "11434:11434"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    # Uncomment for GPU acceleration (RTX 4070):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ──────────────────────────────────────────────
+  # Model puller — runs once to pull qwen3.5:9b
+  # ──────────────────────────────────────────────
+  model-puller:
+    image: ollama/ollama:latest
+    container_name: cynosure-model-puller
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["ollama", "pull", "qwen3.5:9b"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    restart: on-failure
+
+  # ──────────────────────────────────────────────
+  # Cynosure — the main trading agent
+  # ──────────────────────────────────────────────
+  cynosure:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cynosure-agent
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./.env:/app/.env:ro
+      - ./logs:/app/logs
+      - ./memory:/app/memory
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    ports:
+      - "8080:8080"    # Dashboard (enable in config.yaml: dashboard.enabled: true)
+    command: python main.py --dashboard
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+volumes:
+  ollama_models:
+    name: cynosure_ollama_models

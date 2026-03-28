@@ -1,0 +1,103 @@
+# ============================================================
+# Cynosure Configuration — copy to config.yaml and fill in
+# ============================================================
+
+llm:
+  model: qwen3.5:9b          # Fits fully on RTX 4070 8GB at Q4_K_M (~6.6GB VRAM)
+  base_url: http://localhost:11434
+  temperature: 0.1            # Low temp for consistent trading decisions
+  num_ctx: 8192               # Context per reasoning cycle (keep short for speed)
+  num_predict: 2048           # Max tokens per LLM response
+  ensemble_model: "qwen3.5:2b"          # Optional: small sanity-check model (e.g. qwen3.5:2b)
+
+goals:
+  target_annual_return_pct: 40        # Crypto realistic target
+  max_drawdown_pct: 15                # Crypto is more volatile — wider tolerance
+  focus: "momentum crypto perpetual swaps on OKX"
+  mode: paper                         # Use OKX demo account until proven profitable
+
+watchlist:
+  - BTC-USDT-SWAP
+  - ETH-USDT-SWAP
+  - SOL-USDT-SWAP
+  - BNB-USDT-SWAP
+  - XRP-USDT-SWAP
+  - DOGE-USDT-SWAP
+  - AVAX-USDT-SWAP
+  - LINK-USDT-SWAP
+
+risk:
+  max_position_size_pct: 5.0         # Max % of portfolio in a single instrument
+  daily_loss_limit_pct: 5.0          # Higher limit for crypto volatility
+  min_confidence: 0.75               # LLM must report >= 75% confidence to execute
+  max_open_positions: 8              # Max concurrent positions
+  max_daily_trades: 30               # Circuit breaker for runaway loops
+  min_signals_aligned: 3             # Require at least N bullish signals
+  sector_limit_pct: 0                # Not applicable to crypto — disabled
+  correlation_threshold: 0.85        # Block BUY if corr with existing position >= this
+  max_leverage: 3                    # Maximum leverage for perpetual swaps (1 = no leverage)
+
+trading:
+  use_notional: true                 # Use USDT notional amounts for orders
+  default_order_notional: 50         # Default USDT per trade
+  min_order_notional: 1.0            # Minimum order size in USDT
+  use_trailing_stop: false           # Replace fixed stop with trailing stop
+  trail_percent: 3.0                 # Trailing stop distance (% from high)
+  default_leverage: 1                # 1 = spot-equivalent (no leverage amplification)
+
+apis:
+  okx:
+    api_key: "YOUR_OKX_API_KEY"
+    secret_key: "YOUR_OKX_SECRET_KEY"
+    passphrase: "YOUR_OKX_PASSPHRASE"
+    flag: "1"                        # "1" = demo/paper, "0" = live
+
+schedule:
+  timezone: UTC                      # Crypto runs 24/7 — UTC recommended
+  analysis_interval_mins: 15         # Re-run analysis every 15 min
+  scan_interval_mins: 60             # Opportunity scan every 60 min
+  daily_review_hour: 0               # Daily summary at midnight UTC
+  daily_review_minute: 0
+
+# Real-time OKX WebSocket streaming
+# When enabled, triggers immediate analysis on big price moves
+streaming:
+  enabled: false                     # Set true after testing
+  move_threshold_pct: 2.0            # Trigger if price moves >2% in 5 min
+  volume_spike_multiplier: 3.0       # Trigger on 3x average volume
+  cooldown_minutes: 15               # Min time between triggers for same instrument
+
+# Process watchdog (run separately: python watchdog.py)
+watchdog:
+  enabled: false
+  auto_restart: false
+  check_interval_seconds: 60
+  max_silence_minutes: 60            # Crypto is 24/7 — alert if silent for 60 min
+  telegram_token: "YOUR_TELEGRAM_BOT_TOKEN"
+  telegram_chat_id: "YOUR_TELEGRAM_CHAT_ID"
+
+logging:
+  level: INFO
+  trade_log: logs/trades.jsonl
+  reasoning_log: logs/reasoning.jsonl
+  console: true
+
+# MCP result caching — avoids duplicate API calls when analyzing multiple instruments
+cache:
+  ttl_seconds: 60              # Shorter TTL for crypto (prices move faster)
+
+# Local web dashboard — http://localhost:8080
+dashboard:
+  enabled: false
+  port: 8080
+
+# MCP server startup commands
+mcp_servers:
+  okx:
+    command: python
+    args: ["okx_mcp.py"]
+    env:
+      OKX_API_KEY: "{apis.okx.api_key}"
+      OKX_SECRET_KEY: "{apis.okx.secret_key}"
+      OKX_PASSPHRASE: "{apis.okx.passphrase}"
+      OKX_FLAG: "{apis.okx.flag}"

@@ -1,0 +1,12 @@
+# LoRA fine-tuning dependencies (optional)
+# Install only when you want to fine-tune on trade history:
+#   pip install -r requirements-finetune.txt
+#
+# Requires: NVIDIA GPU with CUDA, 8GB+ VRAM recommended
+
+unsloth          # fast LoRA on NVIDIA (preferred)
+transformers
+peft
+trl
+bitsandbytes
+datasets

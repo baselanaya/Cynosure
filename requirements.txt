@@ -1,0 +1,41 @@
+# Core agent framework
+mcp
+ollama
+
+# Config & env
+pyyaml
+python-dotenv
+watchdog
+
+# Scheduling
+apscheduler
+
+# Data processing
+pandas
+numpy
+
+# HTTP / websockets
+httpx
+aiohttp
+websockets
+
+# Terminal output
+rich
+
+# Utilities
+python-dateutil
+pytz
+pydantic
+
+# OKX SDK (trading + market data)
+python-okx
+
+# Sentiment analysis (no API key, no GPU required)
+vaderSentiment
+
+# Web dashboard
+fastapi
+uvicorn
+
+# Vector memory (optional — pip install qdrant-client[fastembed] to enable)
+qdrant-client[fastembed]

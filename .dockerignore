@@ -1,0 +1,27 @@
+# Secrets — never bake into image
+.env
+config.yaml
+openclaw.yaml
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local state — mounted as volumes at runtime
+logs/
+memory/
+*.db
+*.jsonl
+
+# Dev tools
+.git/
+.claude/
+.planning/
+tests/
+
+# OS
+.DS_Store
+Thumbs.db

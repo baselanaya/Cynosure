@@ -1,0 +1,68 @@
+# ============================================================
+# OpenClaw Configuration for Cynosure
+# ============================================================
+# Setup steps:
+#   1. Install OpenClaw: https://openclaw.ai
+#   2. Get a Telegram bot token from @BotFather on Telegram:
+#        /newbot → name it → copy the token
+#   3. Get your Telegram user ID from @userinfobot
+#   4. Fill in YOUR_* values below
+#   5. Run: openclaw --config openclaw.yaml
+# ============================================================
+
+models:
+  default: ollama/qwen3.5:9b
+  providers:
+    ollama:
+      baseUrl: http://localhost:11434
+      apiKey: ollama-local          # any non-empty string works for local Ollama
+
+channels:
+  telegram:
+    enabled: true
+    botToken: YOUR_TELEGRAM_BOT_TOKEN       # from @BotFather
+    dmPolicy: allowlist                      # only respond to listed user IDs
+    allowlist:
+      - YOUR_TELEGRAM_USER_ID               # get this from @userinfobot on Telegram
+
+# MCP servers OpenClaw will connect to
+mcpServers:
+
+  # Cynosure's own status server — the main Telegram interface
+  cynosure-status:
+    command: python
+    args:
+      - status_mcp.py
+    env: {}
+
+  # OKX — live quotes and portfolio data for OpenClaw to query directly
+  okx:
+    command: python
+    args:
+      - okx_mcp.py
+    env:
+      OKX_API_KEY: YOUR_OKX_API_KEY
+      OKX_SECRET_KEY: YOUR_OKX_SECRET_KEY
+      OKX_PASSPHRASE: YOUR_OKX_PASSPHRASE
+      OKX_FLAG: "1"   # "1" = demo, "0" = live
+
+# Agent persona shown in Telegram
+agent:
+  name: Cynosure
+  description: >
+    You are Cynosure, a local AI crypto trading assistant running on OKX.
+    You monitor a crypto portfolio of perpetual swaps, execute trades, and report status via Telegram.
+    When the user asks about portfolio, trades, or risk — use the cynosure-status tools.
+    When asked about live prices, funding rates, or market data — use the okx tools.
+    Always be concise. Never make up numbers — call the tools.
+    If the user asks to halt or resume trading, confirm the action before doing it.
+
+# Example Telegram commands you can send:
+# "What's my portfolio value?"          → get_portfolio_status
+# "What trades did we make today?"      → get_today_trades
+# "Is trading halted?"                  → get_risk_status
+# "Stop trading now"                    → halt_trading (will ask to confirm)
+# "Resume trading"                      → resume_trading
+# "What's BTC trading at?"             → okx get_ticker
+# "What's the BTC funding rate?"       → okx get_funding_rate
+# "System health check"                 → get_system_health

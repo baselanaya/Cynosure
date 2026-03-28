@@ -1,0 +1,29 @@
+# Secrets — never commit these
+.env
+config.yaml
+openclaw.yaml
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Logs and state — local only
+logs/
+memory/
+*.jsonl
+*.db
+
+# Editor / tool local state
+.claude/
+
+# Models managed by Ollama — don't store in repo
+models/
+
+# OS
+.DS_Store
+Thumbs.db
